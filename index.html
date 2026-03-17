@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Lensight 2.0 — See Beyond Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8FAFC;
+  --primary:#0A2540;
+  --secondary:#3B82F6;
+  --accent:#22C1C3;
+  --highlight:#E3C87B;
+  --text:#1E293B;
+  --muted:#64748B;
+  --card:#FFFFFF;
+  --border:#E2E8F0;
+  --radius:16px;
+  --shadow:0 4px 32px rgba(10,37,64,0.10);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+  line-height:1.65;
+}
+h1,h2,h3,h4{font-family:'Sora',sans-serif;line-height:1.2}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#E2E8F0}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:9999;
+  padding:18px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(248,250,252,0.80);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(226,232,240,0.6);
+  transition:all .3s ease;
+}
+.nav-logo{
+  font-family:'Sora',sans-serif;font-weight:800;font-size:1.25rem;
+  color:var(--primary);letter-spacing:-.02em;
+}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{
+  font-size:.85rem;font-weight:500;color:var(--muted);
+  text-decoration:none;transition:color .2s;letter-spacing:.02em;text-transform:uppercase;
+}
+.nav-links a:hover{color:var(--accent)}
+.nav-cta{
+  background:var(--primary);color:#fff;
+  border:none;padding:10px 22px;border-radius:50px;
+  font-family:'Sora',sans-serif;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+}
+.nav-cta:hover{background:var(--secondary);transform:translateY(-1px)}
+
+/* ─── HERO ─── */
+#hero{
+  position:relative;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;background:var(--primary);
+}
+#three-canvas{
+  position:absolute;inset:0;width:100%;height:100%;opacity:.55;
+}
+.hero-content{
+  position:relative;z-index:2;text-align:center;
+  padding:0 24px;max-width:800px;
+}
+.hero-pretext{
+  font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:300;
+  color:rgba(255,255,255,.6);letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:16px;
+  opacity:0;animation:fadeUp .8s ease .4s forwards;
+}
+.hero-title{
+  font-family:'Sora',sans-serif;font-size:clamp(3rem,8vw,6rem);font-weight:800;
+  color:#fff;line-height:1.05;letter-spacing:-.03em;
+  opacity:0;animation:fadeUp .8s ease .7s forwards;
+}
+.hero-title .accent{color:var(--accent)}
+.hero-tagline{
+  font-size:1.25rem;color:rgba(255,255,255,.65);margin-top:16px;font-weight:300;
+  opacity:0;animation:fadeUp .8s ease 1s forwards;
+}
+.lens-stages{
+  display:flex;justify-content:center;align-items:center;
+  gap:0;margin-top:36px;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .8s ease 1.3s forwards;
+}
+.stage{
+  padding:8px 18px;border-radius:50px;font-size:.8rem;font-weight:600;
+  font-family:'Sora',sans-serif;letter-spacing:.03em;white-space:nowrap;
+}
+.stage-arrow{color:rgba(255,255,255,.35);font-size:1.2rem;margin:0 6px}
+.stage-1{background:rgba(34,193,195,.15);color:var(--accent);border:1px solid rgba(34,193,195,.3)}
+.stage-2{background:rgba(227,200,123,.12);color:var(--highlight);border:1px solid rgba(227,200,123,.3)}
+.stage-3{background:rgba(59,130,246,.15);color:#93C5FD;border:1px solid rgba(59,130,246,.3)}
+.stage-4{background:rgba(239,68,68,.12);color:#FCA5A5;border:1px solid rgba(239,68,68,.3)}
+.hero-cta{
+  margin-top:44px;display:inline-flex;gap:14px;flex-wrap:wrap;justify-content:center;
+  opacity:0;animation:fadeUp .8s ease 1.6s forwards;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),var(--secondary));
+  color:#fff;border:none;padding:14px 32px;border-radius:50px;
+  font-family:'Sora',sans-serif;font-size:.95rem;font-weight:700;
+  cursor:pointer;transition:all .25s;box-shadow:0 8px 32px rgba(34,193,195,.35);
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(34,193,195,.5)}
+.btn-outline{
+  background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.3);
+  padding:14px 32px;border-radius:50px;font-family:'Sora',sans-serif;
+  font-size:.95rem;font-weight:600;cursor:pointer;transition:all .25s;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.scroll-indicator{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  opacity:0;animation:fadeIn 1s ease 2.2s forwards;
+}
+.scroll-indicator span{font-size:.75rem;color:rgba(255,255,255,.4);letter-spacing:.1em;text-transform:uppercase}
+.scroll-chevron{
+  width:24px;height:24px;border-right:2px solid rgba(255,255,255,.35);
+  border-bottom:2px solid rgba(255,255,255,.35);
+  transform:rotate(45deg);animation:bounceDown 1.5s ease infinite;
+}
+
+/* ─── SECTIONS ─── */
+section{padding:96px 24px}
+.section-inner{max-width:1100px;margin:0 auto}
+.section-label{
+  font-size:.75rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:12px;
+}
+.section-title{
+  font-size:clamp(2rem,4vw,3rem);font-weight:800;
+  color:var(--primary);letter-spacing:-.03em;margin-bottom:20px;
+}
+.section-body{
+  font-size:1.05rem;color:var(--muted);line-height:1.75;max-width:640px;
+}
+
+/* ─── SECTION 2 — WHY LENS CLARITY ─── */
+#why{background:#fff}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:48px}
+.light-diagram{
+  background:var(--primary);border-radius:24px;
+  padding:40px 32px;position:relative;overflow:hidden;
+}
+.light-diagram::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% -20%,rgba(34,193,195,.18) 0%,transparent 70%);
+}
+.diagram-label{
+  font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);
+  text-align:center;margin-bottom:24px;
+}
+.diagram-visual{
+  display:flex;flex-direction:column;align-items:center;gap:0;
+}
+.light-rays-in{
+  display:flex;justify-content:center;gap:6px;margin-bottom:8px;
+}
+.ray{
+  width:3px;height:40px;background:linear-gradient(180deg,rgba(255,235,100,.9),rgba(255,235,100,.2));
+  border-radius:2px;
+}
+.ray:nth-child(1){transform:rotate(-12deg);margin-top:-4px}
+.ray:nth-child(2){transform:rotate(-6deg)}
+.ray:nth-child(3){transform:rotate(0deg)}
+.ray:nth-child(4){transform:rotate(6deg)}
+.ray:nth-child(5){transform:rotate(12deg);margin-top:-4px}
+.lens-shape{
+  width:80px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(34,193,195,.3),rgba(59,130,246,.3));
+  border:2px solid rgba(34,193,195,.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;color:rgba(255,255,255,.7);font-weight:600;letter-spacing:.05em;
+  position:relative;z-index:1;margin:8px 0;
+}
+.scatter-rays-out{
+  display:flex;justify-content:center;gap:4px;margin-top:4px;
+}
+.scatter-ray{
+  width:2px;height:32px;
+  background:linear-gradient(180deg,rgba(255,235,100,.6),rgba(255,235,100,.05));
+  border-radius:2px;
+}
+.scatter-ray:nth-child(1){transform:rotate(-30deg);margin-top:2px}
+.scatter-ray:nth-child(2){transform:rotate(-18deg)}
+.scatter-ray:nth-child(3){transform:rotate(-8deg)}
+.scatter-ray:nth-child(4){transform:rotate(0deg)}
+.scatter-ray:nth-child(5){transform:rotate(8deg)}
+.scatter-ray:nth-child(6){transform:rotate(18deg)}
+.scatter-ray:nth-child(7){transform:rotate(30deg);margin-top:2px}
+.diagram-caption{
+  font-size:.72rem;color:rgba(255,255,255,.45);text-align:center;margin-top:20px;
+  font-style:italic;
+}
+.why-cards{display:flex;flex-direction:column;gap:18px}
+.why-card{
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 24px;display:flex;gap:16px;align-items:flex-start;
+  transition:transform .2s,box-shadow .2s;
+}
+.why-card:hover{transform:translateX(4px);box-shadow:var(--shadow)}
+.why-icon{
+  width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+.why-card h4{font-size:.95rem;font-weight:700;color:var(--primary);margin-bottom:4px}
+.why-card p{font-size:.875rem;color:var(--muted)}
+
+/* ─── SECTION 3 — INTRODUCING ─── */
+#intro{
+  background:linear-gradient(135deg,#0A2540 0%,#0f3360 100%);
+  color:#fff;
+}
+#intro .section-title{color:#fff}
+#intro .section-body{color:rgba(255,255,255,.65)}
+#intro .section-label{color:var(--accent)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+.feature-card{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--radius);padding:28px 24px;
+  transition:background .2s,transform .2s;
+}
+.feature-card:hover{background:rgba(255,255,255,.1);transform:translateY(-4px)}
+.feature-num{
+  font-family:'Sora',sans-serif;font-size:2.5rem;font-weight:800;
+  color:var(--accent);opacity:.5;line-height:1;margin-bottom:12px;
+}
+.feature-card h4{font-size:1rem;font-weight:700;color:#fff;margin-bottom:8px}
+.feature-card p{font-size:.875rem;color:rgba(255,255,255,.55);line-height:1.6}
+
+/* ─── SECTION 4 — HOW IT WORKS ─── */
+#how{background:var(--bg)}
+.pipeline{display:flex;flex-direction:column;gap:0;max-width:560px;margin:48px auto 0;position:relative}
+.pipeline::before{
+  content:'';position:absolute;left:28px;top:40px;bottom:40px;
+  width:2px;background:linear-gradient(180deg,var(--accent),var(--secondary));
+  z-index:0;
+}
+.pipeline-step{
+  display:flex;align-items:flex-start;gap:20px;
+  position:relative;z-index:1;margin-bottom:32px;
+}
+.pipeline-step:last-child{margin-bottom:0}
+.step-dot{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--primary);border:2px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;flex-shrink:0;
+  box-shadow:0 0 24px rgba(34,193,195,.25);
+}
+.step-body{padding-top:12px}
+.step-body h4{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:4px}
+.step-body p{font-size:.875rem;color:var(--muted)}
+
+/* ─── SECTION 5 — INSTRUCTIONS ─── */
+#instructions{background:#fff}
+.instruction-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:48px}
+.instr-card{
+  background:var(--bg);border-radius:var(--radius);
+  padding:28px 22px;border:1px solid var(--border);
+  text-align:center;transition:all .2s;position:relative;overflow:hidden;
+}
+.instr-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--accent),var(--secondary));
+  opacity:0;transition:opacity .2s;z-index:0;
+}
+.instr-card:hover::after{opacity:.06}
+.instr-card>*{position:relative;z-index:1}
+.instr-num{
+  width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--secondary));
+  color:#fff;font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+}
+.instr-card h4{font-size:.9rem;font-weight:700;color:var(--primary);margin-bottom:6px}
+.instr-card p{font-size:.82rem;color:var(--muted);line-height:1.55}
+
+/* ─── SECTION 6 — SCANNER ─── */
+#scanner{background:linear-gradient(135deg,#0A2540,#0f3360)}
+#scanner .section-title{color:#fff}
+#scanner .section-body{color:rgba(255,255,255,.6)}
+#scanner .section-label{color:var(--accent)}
+.scanner-box{
+  max-width:540px;margin:40px auto 0;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  border-radius:24px;padding:28px;
+}
+.video-wrap{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+#video{width:100%;height:100%;object-fit:cover;display:block}
+.scanner-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.alignment-circle{
+  width:220px;height:220px;border-radius:50%;
+  border:2.5px solid rgba(34,193,195,.8);
+  box-shadow:0 0 0 4px rgba(34,193,195,.15),0 0 32px rgba(34,193,195,.3);
+  position:relative;animation:pulse-ring 2s ease infinite;
+}
+.crosshair{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:24px;height:24px;
+}
+.crosshair::before{
+  content:'';position:absolute;top:50%;left:0;right:0;height:1.5px;
+  background:rgba(34,193,195,.9);transform:translateY(-50%);
+}
+.crosshair::after{
+  content:'';position:absolute;left:50%;top:0;bottom:0;width:1.5px;
+  background:rgba(34,193,195,.9);transform:translateX(-50%);
+}
+.scanner-hint{
+  position:absolute;bottom:12px;left:0;right:0;text-align:center;
+  font-size:.78rem;color:rgba(255,255,255,.7);background:rgba(0,0,0,.45);
+  padding:6px;backdrop-filter:blur(4px);
+}
+.scanner-controls{
+  display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;
+}
+.ctrl-btn{
+  flex:1;min-width:120px;padding:12px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);
+  color:#fff;font-family:'Sora',sans-serif;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.ctrl-btn:hover{background:rgba(255,255,255,.14);border-color:var(--accent)}
+.ctrl-btn.active{background:rgba(34,193,195,.2);border-color:var(--accent);color:var(--accent)}
+.ctrl-btn:disabled{opacity:.4;cursor:not-allowed}
+.flash-status{
+  margin-top:10px;font-size:.78rem;color:rgba(255,255,255,.45);text-align:center;
+}
+.capture-btn{
+  width:100%;margin-top:16px;padding:14px;border-radius:50px;
+  background:linear-gradient(135deg,var(--accent),var(--secondary));
+  color:#fff;border:none;font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;
+  cursor:pointer;transition:all .25s;box-shadow:0 8px 32px rgba(34,193,195,.3);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.capture-btn:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(34,193,195,.45)}
+.capture-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ─── SECTION 7 — CAPTURE & CROP ─── */
+#capture{background:#fff}
+.crop-container{
+  max-width:600px;margin:36px auto 0;
+  background:var(--bg);border:1px solid var(--border);border-radius:24px;padding:28px;
+}
+.canvas-wrap{
+  position:relative;border-radius:12px;overflow:hidden;background:#1a1a2e;
+  display:flex;align-items:center;justify-content:center;min-height:260px;
+}
+#captureCanvas{display:block;max-width:100%;border-radius:12px}
+#cropCanvas{display:block;max-width:100%;border-radius:12px}
+.crop-overlay{
+  position:absolute;inset:0;cursor:crosshair;
+}
+#cropRect{
+  position:absolute;border:2px solid var(--accent);
+  box-shadow:0 0 0 9999px rgba(0,0,0,.5);
+  pointer-events:none;
+}
+.crop-handles span{
+  position:absolute;width:10px;height:10px;background:var(--accent);border-radius:2px;
+}
+.preview-wrap{
+  margin-top:20px;border-radius:12px;overflow:hidden;
+  background:#1a1a2e;display:flex;align-items:center;justify-content:center;min-height:100px;
+}
+#previewCanvas{display:block;max-width:100%;border-radius:12px}
+.crop-actions{
+  display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;
+}
+.act-btn{
+  flex:1;min-width:110px;padding:11px;border-radius:50px;
+  font-family:'Sora',sans-serif;font-size:.85rem;font-weight:700;
+  cursor:pointer;transition:all .2s;border:none;
+}
+.act-retake{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+.act-retake:hover{border-color:var(--secondary);color:var(--secondary)}
+.act-crop{background:var(--secondary);color:#fff}
+.act-crop:hover{background:#2563EB}
+.act-confirm{background:var(--accent);color:#fff}
+.act-confirm:hover{background:#1ab0b2}
+.act-confirm:disabled{opacity:.4;cursor:not-allowed}
+.capture-placeholder{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:40px 20px;color:rgba(255,255,255,.35);
+}
+.capture-placeholder svg{opacity:.4}
+.capture-placeholder p{font-size:.85rem;text-align:center}
+
+/* ─── SECTION 8 — ANALYSIS ─── */
+#analysis{background:linear-gradient(135deg,#0A2540,#0f3360)}
+#analysis .section-title{color:#fff}
+#analysis .section-label{color:var(--accent)}
+.analysis-status{
+  max-width:560px;margin:32px auto 0;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;padding:24px;text-align:center;color:rgba(255,255,255,.6);
+  font-size:.9rem;
+}
+.progress-bar-wrap{
+  background:rgba(255,255,255,.1);border-radius:50px;height:8px;
+  margin:20px 0;overflow:hidden;
+}
+.progress-bar{
+  height:100%;border-radius:50px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--secondary));
+  transition:width .4s ease;
+}
+.analysis-steps{
+  display:flex;flex-direction:column;gap:10px;text-align:left;
+  list-style:none;margin-top:16px;
+}
+.analysis-steps li{
+  display:flex;align-items:center;gap:12px;
+  font-size:.82rem;color:rgba(255,255,255,.45);
+  padding:8px 12px;border-radius:8px;transition:all .3s;
+}
+.analysis-steps li.done{color:var(--accent);background:rgba(34,193,195,.08)}
+.analysis-steps li.active{color:#fff;background:rgba(255,255,255,.08)}
+.step-dot-sm{
+  width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;
+}
+.analyse-btn{
+  display:block;width:100%;margin-top:24px;
+  padding:14px;border-radius:50px;
+  background:linear-gradient(135deg,var(--accent),var(--secondary));
+  color:#fff;border:none;font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;
+  cursor:pointer;transition:all .25s;
+}
+.analyse-btn:hover{opacity:.9;transform:translateY(-2px)}
+.analyse-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+#radialChartWrap{
+  max-width:560px;margin:28px auto 0;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  border-radius:16px;padding:24px;display:none;
+}
+#radialChartWrap canvas{width:100%!important}
+
+/* ─── SECTION 9 — RESULTS ─── */
+#results{background:#fff}
+.result-panel{
+  max-width:800px;margin:36px auto 0;
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+}
+.score-card{
+  background:var(--bg);border:2px solid var(--border);border-radius:20px;
+  padding:28px 24px;text-align:center;position:relative;overflow:hidden;
+}
+.score-card.highlight-card{
+  background:linear-gradient(135deg,var(--primary),#0f3360);
+  border-color:transparent;
+}
+.score-card-label{
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;
+}
+.highlight-card .score-card-label{color:rgba(255,255,255,.5)}
+.score-big{
+  font-family:'Sora',sans-serif;font-size:3.5rem;font-weight:800;
+  line-height:1;color:var(--primary);
+}
+.highlight-card .score-big{color:var(--accent)}
+.score-unit{font-size:1rem;color:var(--muted);font-weight:500}
+.score-interp{
+  margin-top:12px;font-size:.82rem;font-weight:600;
+  padding:6px 14px;border-radius:50px;display:inline-block;
+}
+.interp-clear{background:rgba(34,193,195,.12);color:var(--accent)}
+.interp-early{background:rgba(227,200,123,.15);color:#A97D0A}
+.interp-opacity{background:rgba(239,68,68,.1);color:#DC2626}
+.chart-cards{
+  grid-column:1/-1;
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+}
+.chart-card{
+  background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:24px;
+}
+.chart-card-title{
+  font-size:.82rem;font-weight:700;color:var(--primary);margin-bottom:16px;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.heatmap-wrap{
+  grid-column:1/-1;background:var(--bg);border:1px solid var(--border);
+  border-radius:20px;padding:24px;
+}
+#heatmapCanvas{border-radius:8px;width:100%;display:block}
+.no-result-msg{
+  grid-column:1/-1;text-align:center;padding:48px;
+  color:var(--muted);font-size:.95rem;
+}
+
+/* ─── SECTION 10 — EVIDENCE ─── */
+#evidence{background:var(--bg)}
+.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+.evidence-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;
+}
+.evidence-ref{
+  font-size:.75rem;color:var(--accent);font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;margin-bottom:8px;
+}
+.evidence-card h4{font-size:.95rem;font-weight:700;color:var(--primary);margin-bottom:8px}
+.evidence-card p{font-size:.84rem;color:var(--muted);line-height:1.65}
+.evidence-body{margin-top:36px;color:var(--muted);font-size:.95rem;line-height:1.75;max-width:700px}
+.evidence-highlight{
+  background:#fff;border-left:3px solid var(--accent);
+  padding:18px 22px;border-radius:0 12px 12px 0;margin:24px 0;
+  font-size:.9rem;color:var(--text);
+}
+
+/* ─── SECTION 11 — GLOBAL ─── */
+#global{background:var(--primary);color:#fff}
+#global .section-title{color:#fff}
+#global .section-label{color:var(--accent)}
+#global .section-body{color:rgba(255,255,255,.6)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
+.stat-card{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--radius);padding:28px 20px;text-align:center;
+}
+.stat-num{
+  font-family:'Sora',sans-serif;font-size:2.8rem;font-weight:800;
+  color:var(--accent);line-height:1;margin-bottom:8px;
+}
+.stat-label{font-size:.85rem;color:rgba(255,255,255,.55);line-height:1.5}
+
+/* ─── SECTION 12 — DISCLAIMER ─── */
+#disclaimer{background:#FFF7ED}
+.disclaimer-box{
+  background:#fff;border:2px solid #FED7AA;border-radius:20px;
+  padding:36px 32px;max-width:720px;margin:0 auto;
+  display:flex;gap:20px;align-items:flex-start;
+}
+.disclaimer-icon{font-size:2rem;flex-shrink:0}
+.disclaimer-title{font-size:1.15rem;font-weight:700;color:#C2410C;margin-bottom:12px}
+.disclaimer-text{font-size:.9rem;color:#78350F;line-height:1.7}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--primary);color:rgba(255,255,255,.6);
+  padding:56px 24px 32px;text-align:center;
+}
+.footer-logo{
+  font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;
+  color:#fff;letter-spacing:-.02em;margin-bottom:6px;
+}
+.footer-logo span{color:var(--accent)}
+.footer-tagline{font-size:.95rem;color:rgba(255,255,255,.45);margin-bottom:36px}
+.footer-divider{
+  height:1px;background:rgba(255,255,255,.1);max-width:500px;margin:0 auto 28px;
+}
+.footer-creator{font-size:.9rem;color:rgba(255,255,255,.5)}
+.footer-creator strong{color:rgba(255,255,255,.8)}
+.footer-univ{font-size:.82rem;color:rgba(255,255,255,.35);margin-top:6px}
+.footer-year{font-size:.75rem;color:rgba(255,255,255,.25);margin-top:20px}
+
+/* ─── KEYFRAMES ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes bounceDown{0%,100%{transform:rotate(45deg) translateY(0)}50%{transform:rotate(45deg) translateY(5px)}}
+@keyframes pulse-ring{0%,100%{box-shadow:0 0 0 4px rgba(34,193,195,.15),0 0 32px rgba(34,193,195,.3)}50%{box-shadow:0 0 0 8px rgba(34,193,195,.08),0 0 48px rgba(34,193,195,.45)}}
+@keyframes countUp{from{opacity:0}to{opacity:1}}
+
+/* ─── UTILITIES ─── */
+.hidden{display:none!important}
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+.tag{
+  display:inline-block;padding:5px 14px;border-radius:50px;font-size:.78rem;
+  font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+}
+.tag-accent{background:rgba(34,193,195,.1);color:var(--accent)}
+.tag-highlight{background:rgba(227,200,123,.15);color:#8B6914}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  nav{padding:14px 20px}
+  .nav-links{display:none}
+  section{padding:64px 18px}
+  .why-grid,.feature-grid,.evidence-grid,.stat-grid{grid-template-columns:1fr}
+  .result-panel{grid-template-columns:1fr}
+  .chart-cards{grid-template-columns:1fr}
+  .heatmap-wrap{grid-column:1}
+  .no-result-msg{grid-column:1}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Lens<span>ight</span> 2.0</div>
+  <ul class="nav-links">
+    <li><a href="#why">Science</a></li>
+    <li><a href="#scanner">Scanner</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#global">Impact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('scanner').scrollIntoView({behavior:'smooth'})">Start Scan</button>
+</nav>
+
+<!-- SECTION 1: HERO -->
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-pretext">Prototype · Experimental · Educational</div>
+    <h1 class="hero-title">Lens<span class="accent">ight</span> 2.0</h1>
+    <p class="hero-tagline">See Beyond Vision</p>
+    <div class="lens-stages">
+      <span class="stage stage-1">✦ Clear Lens</span>
+      <span class="stage-arrow">→</span>
+      <span class="stage stage-2">Protein Aggregation</span>
+      <span class="stage-arrow">→</span>
+      <span class="stage stage-3">Light Scattering</span>
+      <span class="stage-arrow">→</span>
+      <span class="stage stage-4">Cataract Risk</span>
+    </div>
+    <div class="hero-cta">
+      <a href="#scanner" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+        Begin Screening
+      </a>
+      <a href="#why" class="btn-outline">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        Learn the Science
+      </a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-chevron"></div>
+  </div>
+</section>
+
+<!-- SECTION 2: WHY -->
+<section id="why">
+  <div class="section-inner">
+    <p class="section-label fade-in">The Science of Vision</p>
+    <h2 class="section-title fade-in">Why Lens Clarity Matters</h2>
+    <div class="why-grid">
+      <div class="why-cards fade-in">
+        <div class="why-card">
+          <div class="why-icon" style="background:rgba(34,193,195,.1)">🔬</div>
+          <div>
+            <h4>Protein Transparency</h4>
+            <p>The eye lens must remain transparent for proper light focusing. It is composed of highly ordered crystallin proteins.</p>
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon" style="background:rgba(227,200,123,.1)">⚡</div>
+          <div>
+            <h4>Aggregation Over Time</h4>
+            <p>As we age, these proteins can aggregate and clump together, disrupting the ordered structure that enables transparency.</p>
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon" style="background:rgba(59,130,246,.1)">💡</div>
+          <div>
+            <h4>Increased Scattering</h4>
+            <p>Protein aggregates scatter incoming light in multiple directions instead of focusing it cleanly onto the retina.</p>
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon" style="background:rgba(239,68,68,.08)">👁️</div>
+          <div>
+            <h4>Visual Degradation</h4>
+            <p>Progressive scattering reduces contrast sensitivity and visual acuity, ultimately causing the clouded vision of cataracts.</p>
+          </div>
+        </div>
+      </div>
+      <div class="light-diagram fade-in">
+        <div class="diagram-label">Light–Lens Interaction Model</div>
+        <div class="diagram-visual">
+          <div style="font-size:.65rem;color:rgba(255,235,100,.7);letter-spacing:.05em;margin-bottom:4px">☀ INCOMING LIGHT</div>
+          <div class="light-rays-in">
+            <div class="ray"></div><div class="ray"></div><div class="ray"></div>
+            <div class="ray"></div><div class="ray"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0">
+            <div style="width:2px;height:20px;background:rgba(255,255,255,.15)"></div>
+            <div class="lens-shape">EYE LENS</div>
+            <div style="width:2px;height:20px;background:rgba(255,255,255,.15)"></div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:2px">
+            <div class="scatter-ray"></div><div class="scatter-ray"></div>
+            <div class="scatter-ray"></div><div class="scatter-ray"></div>
+            <div class="scatter-ray"></div><div class="scatter-ray"></div>
+            <div class="scatter-ray"></div>
+          </div>
+          <div style="font-size:.65rem;color:rgba(255,235,100,.5);letter-spacing:.05em;margin-top:8px">SCATTERED OUTPUT</div>
+        </div>
+        <div class="diagram-caption">In a healthy lens, light passes through with minimal scatter. Protein aggregation redirects photons, reducing retinal focus.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: INTRODUCING -->
+<section id="intro">
+  <div class="section-inner">
+    <p class="section-label fade-in">The Platform</p>
+    <h2 class="section-title fade-in">Introducing Lensight 2.0</h2>
+    <p class="section-body fade-in">A smartphone-based optical screening prototype designed to estimate early changes in lens transparency using accessible imaging technology and computational analysis.</p>
+    <div class="feature-grid fade-in">
+      <div class="feature-card">
+        <div class="feature-num">01</div>
+        <h4>Smartphone Imaging</h4>
+        <p>Uses the device's rear camera to capture a close-range image of the eye lens under controlled conditions.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">02</div>
+        <h4>Brightness Analysis</h4>
+        <p>Analyzes the spatial distribution of brightness within the captured image to detect scattering patterns.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-num">03</div>
+        <h4>Radial Profiling</h4>
+        <p>Computes radial intensity profiles from the lens center outward to derive a quantitative Scatter Index metric.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: HOW -->
+<section id="how">
+  <div class="section-inner" style="text-align:center">
+    <p class="section-label fade-in">Mechanism</p>
+    <h2 class="section-title fade-in">How Light Scattering Works</h2>
+    <p class="section-body fade-in" style="margin:0 auto 0">Increased protein aggregation within the lens correlates directly with elevated light scattering, which Lensight estimates through image-based radial intensity analysis.</p>
+    <div class="pipeline fade-in">
+      <div class="pipeline-step">
+        <div class="step-dot">☀</div>
+        <div class="step-body">
+          <h4>Light Source (Flash)</h4>
+          <p>Smartphone flash provides controlled illumination of the eye lens at close range.</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-dot">👁</div>
+        <div class="step-body">
+          <h4>Lens Interaction</h4>
+          <p>Incident light interacts with lens proteins. Clear lenses transmit coherently; opaque lenses scatter.</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-dot">📡</div>
+        <div class="step-body">
+          <h4>Scattering Pattern</h4>
+          <p>Aggregated proteins redirect photons, producing a broader, less concentrated reflectance pattern.</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-dot">📷</div>
+        <div class="step-body">
+          <h4>Camera Detection</h4>
+          <p>The camera captures the reflected pattern. Image analysis converts pixel intensity into quantified metrics.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: INSTRUCTIONS -->
+<section id="instructions" style="background:#fff">
+  <div class="section-inner">
+    <p class="section-label fade-in">Before You Begin</p>
+    <h2 class="section-title fade-in">Screening Instructions</h2>
+    <p class="section-body fade-in">Follow these steps carefully for best results. Consistent technique improves measurement quality.</p>
+    <div class="instruction-grid fade-in">
+      <div class="instr-card">
+        <div class="instr-num">1</div>
+        <h4>Rear Camera</h4>
+        <p>Use your phone's rear (main) camera for higher resolution imaging.</p>
+      </div>
+      <div class="instr-card">
+        <div class="instr-num">2</div>
+        <h4>Dim Room</h4>
+        <p>Reduce ambient lighting so the pupil dilates and the lens is more visible.</p>
+      </div>
+      <div class="instr-card">
+        <div class="instr-num">3</div>
+        <h4>Enable Flash</h4>
+        <p>Activate flash to illuminate the lens interior and reveal scattering patterns.</p>
+      </div>
+      <div class="instr-card">
+        <div class="instr-num">4</div>
+        <h4>10–15 cm Distance</h4>
+        <p>Hold the phone close enough so the eye fills the alignment circle.</p>
+      </div>
+      <div class="instr-card">
+        <div class="instr-num">5</div>
+        <h4>Align Pupil</h4>
+        <p>Center your pupil inside the circular guide overlay before capturing.</p>
+      </div>
+    </div>
+    <p style="margin-top:24px;font-size:.85rem;color:var(--muted);max-width:600px">
+      <strong>Note:</strong> Flash illumination helps reveal back-scatter from lens proteins — the same principle used in clinical slit-lamp examinations, though at a much lower precision level.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 6: SCANNER -->
+<section id="scanner">
+  <div class="section-inner">
+    <p class="section-label fade-in">Live Camera</p>
+    <h2 class="section-title fade-in">Eye Scanner</h2>
+    <p class="section-body fade-in">Position your eye within the alignment circle. Use the rear camera and enable flash for best results.</p>
+    <div class="scanner-box fade-in">
+      <div class="video-wrap">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="scanner-overlay">
+          <div class="alignment-circle">
+            <div class="crosshair"></div>
+          </div>
+        </div>
+        <div class="scanner-hint">Align your pupil inside the circle</div>
+      </div>
+      <div class="scanner-controls">
+        <button class="ctrl-btn" id="switchCamBtn">⇄ Switch Camera</button>
+        <button class="ctrl-btn" id="flashBtn">⚡ Flash: Off</button>
+      </div>
+      <div class="flash-status" id="flashStatus"></div>
+      <button class="capture-btn" id="captureBtn" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        Capture Image
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: CAPTURE & CROP -->
+<section id="capture">
+  <div class="section-inner">
+    <p class="section-label fade-in">Image Processing</p>
+    <h2 class="section-title fade-in">Image Capture &amp; Cropping</h2>
+    <p class="section-body fade-in">After capture, define the crop region around the pupil. A tightly cropped region yields more accurate analysis.</p>
+    <div class="crop-container fade-in">
+      <div class="canvas-wrap" id="captureWrap">
+        <div class="capture-placeholder" id="capturePlaceholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12a4 4 0 1 1 8 0"/></svg>
+          <p>Capture an image using the Eye Scanner above to begin cropping</p>
+        </div>
+        <canvas id="captureCanvas" style="display:none"></canvas>
+        <div class="crop-overlay" id="cropOverlay" style="display:none"></div>
+        <div id="cropRect"></div>
+      </div>
+      <div class="preview-wrap" id="previewWrap" style="display:none">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+      <div class="crop-actions" id="cropActions" style="display:none">
+        <button class="act-btn act-retake" id="retakeBtn">↩ Retake</button>
+        <button class="act-btn act-crop" id="cropBtn">✂ Crop Image</button>
+        <button class="act-btn act-confirm" id="confirmBtn" disabled>✓ Confirm &amp; Analyse</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8: ANALYSIS -->
+<section id="analysis">
+  <div class="section-inner">
+    <p class="section-label fade-in">Computational Processing</p>
+    <h2 class="section-title fade-in">Scatter Analysis Pipeline</h2>
+    <div class="analysis-status fade-in" id="analysisStatus">
+      <p id="analysisMsg">Confirm a cropped image above to begin analysis.</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <ul class="analysis-steps" id="analysisSteps">
+        <li id="step-gray"><span class="step-dot-sm"></span>Grayscale conversion</li>
+        <li id="step-brightness"><span class="step-dot-sm"></span>Brightness sampling</li>
+        <li id="step-radial"><span class="step-dot-sm"></span>Radial intensity profiling</li>
+        <li id="step-scatter"><span class="step-dot-sm"></span>Scatter Index computation</li>
+        <li id="step-score"><span class="step-dot-sm"></span>Transparency Score derivation</li>
+      </ul>
+      <button class="analyse-btn" id="analyseBtn" disabled>Run Analysis</button>
+    </div>
+    <div id="radialChartWrap">
+      <p style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.45);margin-bottom:14px">Radial Intensity Profile</p>
+      <canvas id="radialChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 9: RESULTS -->
+<section id="results">
+  <div class="section-inner">
+    <p class="section-label fade-in">Diagnostic Output</p>
+    <h2 class="section-title fade-in">Result Dashboard</h2>
+    <p class="section-body fade-in">Scores are derived from radial intensity analysis of the captured image. This is an experimental estimate only.</p>
+    <div class="result-panel fade-in" id="resultPanel">
+      <div class="no-result-msg" id="noResultMsg">
+        <p>🔬 Complete the scan and analysis to view your results here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 10: EVIDENCE -->
+<section id="evidence">
+  <div class="section-inner">
+    <p class="section-label fade-in">Scientific Foundation</p>
+    <h2 class="section-title fade-in">Scientific Evidence</h2>
+    <div class="evidence-grid fade-in">
+      <div class="evidence-card">
+        <div class="evidence-ref">Benedek, 1971</div>
+        <h4>Theory of Transparency of the Eye</h4>
+        <p><em>Investigative Ophthalmology.</em> Established that lens transparency requires short-range ordered arrangement of crystallin proteins. Disruption of this order by protein aggregation causes light scattering and opacity.</p>
+      </div>
+      <div class="evidence-card">
+        <div class="evidence-ref">Datiles et al., 1991</div>
+        <h4>Dynamic Light Scattering in the Human Lens</h4>
+        <p><em>Archives of Ophthalmology.</em> Demonstrated that dynamic light scattering can detect early cataractous changes before they become clinically apparent, validating scattering as an early biomarker.</p>
+      </div>
+    </div>
+    <div class="evidence-body fade-in">
+      <div class="evidence-highlight">
+        Cataracts develop through progressive aggregation of alpha-crystallin proteins, increasing the refractive index heterogeneity within the lens, and thus increasing light scattering intensity.
+      </div>
+      <p>
+        <strong>Radial Intensity Analysis</strong> — the method used by Lensight — is a simplified computational proxy for detecting changes in the spatial brightness distribution of lens images. In a clear lens, reflected light from a central illumination source should show a characteristic center-weighted intensity profile. As lens opacity increases, peripheral scatter elevates relative to central brightness, increasing the Scatter Index.
+      </p>
+      <p style="margin-top:16px">
+        This approach draws conceptual parallels to clinical retroillumination photography and slit-lamp imaging, though it operates at substantially lower precision and is intended solely for educational and awareness purposes.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 11: GLOBAL -->
+<section id="global">
+  <div class="section-inner">
+    <p class="section-label fade-in">Public Health Perspective</p>
+    <h2 class="section-title fade-in">Global Health Impact</h2>
+    <p class="section-body fade-in">Cataract is the leading cause of blindness worldwide, disproportionately affecting low- and middle-income countries where access to surgical intervention is limited.</p>
+    <div class="stat-grid fade-in">
+      <div class="stat-card">
+        <div class="stat-num" data-target="94" id="stat1">0</div>
+        <div class="stat-label">Million people globally affected by cataract-related vision loss</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" data-target="51" id="stat2">0</div>
+        <div class="stat-label">% of global blindness cases attributable to cataract (WHO)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" data-target="2030" id="stat3">2024</div>
+        <div class="stat-label">WHO Vision 2030 target year for universal eye health coverage</div>
+      </div>
+    </div>
+    <p class="section-body fade-in" style="margin-top:36px">
+      Accessible, low-cost screening tools — even experimental prototypes — have the potential to increase awareness of lens health, encourage earlier consultation with ophthalmologists, and contribute to the broader goal of preventable blindness elimination.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 12: DISCLAIMER -->
+<section id="disclaimer">
+  <div class="section-inner">
+    <div class="disclaimer-box fade-in">
+      <div class="disclaimer-icon">⚠️</div>
+      <div>
+        <div class="disclaimer-title">Important Disclaimer</div>
+        <p class="disclaimer-text">
+          <strong>Lensight 2.0 is an experimental educational screening prototype.</strong><br><br>
+          It does not replace professional medical diagnosis, clinical eye examination, or any certified medical device. The Scatter Index and Lens Transparency Score are simplified computational estimates derived from smartphone imagery and should not be interpreted as definitive diagnostic findings.<br><br>
+          If you have any concerns about your vision or eye health, please consult a qualified ophthalmologist for a comprehensive clinical evaluation.<br><br>
+          This tool is intended for educational awareness and research prototype demonstration purposes only.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Lens<span>ight</span> 2.0</div>
+  <div class="footer-tagline">See Beyond Vision</div>
+  <div class="footer-divider"></div>
+  <div class="footer-creator">Created by <strong>Naufa Nufail</strong></div>
+  <div class="footer-univ">Faculty of Medicine — Diponegoro University</div>
+  <div class="footer-year">© 2025 Lensight · Experimental Research Prototype · Not for Clinical Use</div>
+</footer>
+
+<!-- HIDDEN CANVASES -->
+<canvas id="processingCanvas" style="display:none"></canvas>
+
+<script>
+// ─── THREE.JS PARTICLE BACKGROUND ───────────────────────────────────────────
+(function(){
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60,window.innerWidth/window.innerHeight,.1,1000);
+  camera.position.z = 30;
+
+  // Particles
+  const N = 1800;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(N*3);
+  const vel = new Float32Array(N*3);
+  for(let i=0;i<N*3;i+=3){
+    pos[i]   = (Math.random()-0.5)*80;
+    pos[i+1] = (Math.random()-0.5)*60;
+    pos[i+2] = (Math.random()-0.5)*40;
+    vel[i]   = (Math.random()-0.5)*0.012;
+    vel[i+1] = (Math.random()-0.5)*0.008;
+    vel[i+2] = (Math.random()-0.5)*0.005;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat = new THREE.PointsMaterial({size:.22,color:0x22C1C3,transparent:true,opacity:.65});
+  const pts = new THREE.Points(geo,mat);
+  scene.add(pts);
+
+  // Lines connecting nearby particles (sample)
+  const lineMat = new THREE.LineBasicMaterial({color:0x3B82F6,transparent:true,opacity:.12});
+  for(let i=0;i<60;i++){
+    const a = Math.floor(Math.random()*N)*3;
+    const b = Math.floor(Math.random()*N)*3;
+    const g2 = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(pos[a],pos[a+1],pos[a+2]),
+      new THREE.Vector3(pos[b],pos[b+1],pos[b+2])
+    ]);
+    scene.add(new THREE.Line(g2,lineMat));
+  }
+
+  let t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t+=.004;
+    pts.rotation.y=t*.15;
+    pts.rotation.x=t*.07;
+    const p=geo.attributes.position.array;
+    for(let i=0;i<N*3;i+=3){
+      p[i]+=vel[i];
+      p[i+1]+=vel[i+1];
+      p[i+2]+=vel[i+2];
+      if(Math.abs(p[i])>40){vel[i]*=-1}
+      if(Math.abs(p[i+1])>30){vel[i+1]*=-1}
+      if(Math.abs(p[i+2])>20){vel[i+2]*=-1}
+    }
+    geo.attributes.position.needsUpdate=true;
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  window.addEventListener('resize',()=>{
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+  });
+})();
+
+// ─── SCROLL FADE-IN ─────────────────────────────────────────────────────────
+const fadeEls = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.12});
+fadeEls.forEach(el=>observer.observe(el));
+
+// ─── STAT COUNTERS ───────────────────────────────────────────────────────────
+function animateCount(el,target,duration=1800){
+  const start=parseInt(el.textContent)||0;
+  const range=target-start;
+  const step=16;
+  let current=start;
+  const increment=range/(duration/step);
+  const timer=setInterval(()=>{
+    current+=increment;
+    if((increment>0&&current>=target)||(increment<0&&current<=target)){
+      el.textContent=target;
+      clearInterval(timer);
+    } else {
+      el.textContent=Math.round(current);
+    }
+  },step);
+}
+const statObserver = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target;
+      const target=parseInt(el.dataset.target);
+      animateCount(el,target);
+      statObserver.unobserve(el);
+    }
+  });
+},{threshold:0.4});
+['stat1','stat2','stat3'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)statObserver.observe(el);
+});
+
+// ─── CAMERA ─────────────────────────────────────────────────────────────────
+let stream=null;
+let facingMode='environment';
+let flashOn=false;
+let flashTrack=null;
+
+async function startCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode,width:{ideal:1920},height:{ideal:1080}},
+      audio:false
+    });
+    const video=document.getElementById('video');
+    video.srcObject=stream;
+    await video.play();
+    document.getElementById('captureBtn').disabled=false;
+    flashTrack=stream.getVideoTracks()[0];
+    document.getElementById('flashStatus').textContent='Camera active — '+facingMode+' lens';
+    if(flashOn)await applyFlash(true);
+  }catch(err){
+    document.getElementById('flashStatus').textContent='Camera error: '+err.message;
+  }
+}
+
+async function applyFlash(on){
+  if(!flashTrack)return;
+  const caps=flashTrack.getCapabilities();
+  if(caps&&caps.torch){
+    try{
+      await flashTrack.applyConstraints({advanced:[{torch:on}]});
+      document.getElementById('flashBtn').textContent='⚡ Flash: '+(on?'On':'Off');
+      document.getElementById('flashBtn').classList.toggle('active',on);
+    }catch(e){
+      document.getElementById('flashStatus').textContent='Flash error: '+e.message;
+    }
+  } else {
+    document.getElementById('flashStatus').textContent='Flash not supported on this device.';
+    flashOn=false;
+  }
+}
+
+document.getElementById('switchCamBtn').addEventListener('click',async()=>{
+  facingMode=facingMode==='environment'?'user':'environment';
+  flashOn=false;
+  await startCamera();
+});
+
+document.getElementById('flashBtn').addEventListener('click',async()=>{
+  flashOn=!flashOn;
+  await applyFlash(flashOn);
+});
+
+// Auto-start camera when scanner section visible
+const scannerObserver=new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting&&!stream)startCamera();
+},{threshold:0.3});
+scannerObserver.observe(document.getElementById('scanner'));
+
+// ─── CAPTURE ─────────────────────────────────────────────────────────────────
+let capturedImageData=null;
+
+document.getElementById('captureBtn').addEventListener('click',()=>{
+  const video=document.getElementById('video');
+  const canvas=document.getElementById('captureCanvas');
+  canvas.width=video.videoWidth||640;
+  canvas.height=video.videoHeight||480;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(video,0,0);
+  capturedImageData={w:canvas.width,h:canvas.height};
+
+  // Show capture section
+  document.getElementById('capturePlaceholder').style.display='none';
+  canvas.style.display='block';
+  document.getElementById('cropOverlay').style.display='block';
+  document.getElementById('cropActions').style.display='flex';
+  document.getElementById('previewWrap').style.display='none';
+  document.getElementById('confirmBtn').disabled=true;
+
+  initCrop(canvas);
+  document.getElementById('capture').scrollIntoView({behavior:'smooth'});
+});
+
+// ─── CROP ────────────────────────────────────────────────────────────────────
+let crop={x:0,y:0,w:0,h:0};
+let dragging=false,resizing=false;
+let dragStart={mx:0,my:0,cx:0,cy:0};
+
+function initCrop(canvas){
+  const rect=canvas.getBoundingClientRect();
+  const cw=canvas.offsetWidth;
+  const ch=canvas.offsetHeight;
+  const size=Math.min(cw,ch)*0.55;
+  crop={x:(cw-size)/2,y:(ch-size)/2,w:size,h:size};
+  renderCropRect(canvas);
+}
+
+function renderCropRect(canvas){
+  const cr=document.getElementById('cropRect');
+  const cw=canvas.offsetWidth;
+  const ch=canvas.offsetHeight;
+  cr.style.left=crop.x+'px';
+  cr.style.top=crop.y+'px';
+  cr.style.width=crop.w+'px';
+  cr.style.height=crop.h+'px';
+}
+
+function getCanvasCoords(e,canvas){
+  const r=canvas.getBoundingClientRect();
+  const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  const y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+  return{x,y};
+}
+
+const cropOverlay=document.getElementById('cropOverlay');
+cropOverlay.addEventListener('mousedown',startDrag);
+cropOverlay.addEventListener('touchstart',startDrag,{passive:false});
+window.addEventListener('mousemove',doDrag);
+window.addEventListener('touchmove',doDrag,{passive:false});
+window.addEventListener('mouseup',endDrag);
+window.addEventListener('touchend',endDrag);
+
+function startDrag(e){
+  e.preventDefault();
+  const canvas=document.getElementById('captureCanvas');
+  const {x,y}=getCanvasCoords(e,canvas);
+  const cr=crop;
+  const edge=16;
+  if(Math.abs(x-(cr.x+cr.w))<edge&&Math.abs(y-(cr.y+cr.h))<edge){
+    resizing=true;
+  } else if(x>cr.x&&x<cr.x+cr.w&&y>cr.y&&y<cr.y+cr.h){
+    dragging=true;
+  }
+  dragStart={mx:x,my:y,cx:cr.x,cy:cr.y,cw:cr.w,ch:cr.h};
+}
+
+function doDrag(e){
+  e.preventDefault();
+  const canvas=document.getElementById('captureCanvas');
+  const {x,y}=getCanvasCoords(e,canvas);
+  const dx=x-dragStart.mx,dy=y-dragStart.my;
+  const cw=canvas.offsetWidth,ch=canvas.offsetHeight;
+  if(dragging){
+    crop.x=Math.max(0,Math.min(cw-crop.w,dragStart.cx+dx));
+    crop.y=Math.max(0,Math.min(ch-crop.h,dragStart.cy+dy));
+  } else if(resizing){
+    const newW=Math.max(40,dragStart.cw+dx);
+    const newH=Math.max(40,dragStart.ch+dy);
+    crop.w=Math.min(newW,cw-crop.x);
+    crop.h=Math.min(newH,ch-crop.y);
+  }
+  renderCropRect(canvas);
+}
+function endDrag(){dragging=false;resizing=false;}
+
+document.getElementById('cropBtn').addEventListener('click',()=>{
+  const canvas=document.getElementById('captureCanvas');
+  const scaleX=canvas.width/canvas.offsetWidth;
+  const scaleY=canvas.height/canvas.offsetHeight;
+  const sx=Math.round(crop.x*scaleX);
+  const sy=Math.round(crop.y*scaleY);
+  const sw=Math.round(crop.w*scaleX);
+  const sh=Math.round(crop.h*scaleY);
+  const prev=document.getElementById('previewCanvas');
+  prev.width=sw;prev.height=sh;
+  const pctx=prev.getContext('2d');
+  pctx.drawImage(canvas,sx,sy,sw,sh,0,0,sw,sh);
+  document.getElementById('previewWrap').style.display='flex';
+  document.getElementById('confirmBtn').disabled=false;
+});
+
+document.getElementById('retakeBtn').addEventListener('click',()=>{
+  document.getElementById('captureCanvas').style.display='none';
+  document.getElementById('capturePlaceholder').style.display='flex';
+  document.getElementById('cropOverlay').style.display='none';
+  document.getElementById('cropActions').style.display='none';
+  document.getElementById('previewWrap').style.display='none';
+  document.getElementById('cropRect').style.width='0';
+  document.getElementById('cropRect').style.height='0';
+  capturedImageData=null;
+  document.getElementById('analyseBtn').disabled=true;
+  document.getElementById('scanner').scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('confirmBtn').addEventListener('click',()=>{
+  document.getElementById('analyseBtn').disabled=false;
+  document.getElementById('analysisMsg').textContent='Image confirmed. Press "Run Analysis" to begin processing.';
+  document.getElementById('analysis').scrollIntoView({behavior:'smooth'});
+});
+
+// ─── ANALYSIS ────────────────────────────────────────────────────────────────
+let radialChartInstance=null;
+let lastResults=null;
+
+function setStep(id,state){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.classList.remove('active','done');
+  if(state)el.classList.add(state);
+}
+
+async function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+document.getElementById('analyseBtn').addEventListener('click',async()=>{
+  const btn=document.getElementById('analyseBtn');
+  btn.disabled=true;
+  btn.textContent='Analysing…';
+
+  const steps=['step-gray','step-brightness','step-radial','step-scatter','step-score'];
+  const stepProgress=[20,40,60,80,100];
+  const pb=document.getElementById('progressBar');
+
+  document.getElementById('analysisMsg').textContent='Processing image data…';
+
+  for(let i=0;i<steps.length;i++){
+    setStep(steps[i],'active');
+    pb.style.width=stepProgress[i]+'%';
+    await sleep(420);
+    setStep(steps[i],'done');
+  }
+
+  // Perform analysis on preview canvas
+  const prev=document.getElementById('previewCanvas');
+  if(prev.width===0||prev.height===0){
+    document.getElementById('analysisMsg').textContent='No valid image found. Please recapture.';
+    btn.disabled=false;btn.textContent='Run Analysis';return;
+  }
+
+  const results=computeScatterAnalysis(prev);
+  lastResults=results;
+
+  document.getElementById('analysisMsg').textContent='Analysis complete! Scroll down to view results.';
+
+  // Radial chart
+  const wrap=document.getElementById('radialChartWrap');
+  wrap.style.display='block';
+  const labels=results.radial.map((_,i)=>i);
+  if(radialChartInstance)radialChartInstance.destroy();
+  const ctx=document.getElementById('radialChart').getContext('2d');
+  radialChartInstance=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        label:'Radial Intensity',
+        data:results.radial,
+        borderColor:'rgba(34,193,195,1)',
+        backgroundColor:'rgba(34,193,195,.15)',
+        fill:true,
+        tension:.45,
+        pointRadius:0,
+        borderWidth:2
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{labels:{color:'rgba(255,255,255,.6)',font:{family:'Inter'}}}},
+      scales:{
+        x:{ticks:{color:'rgba(255,255,255,.35)'},grid:{color:'rgba(255,255,255,.06)'},title:{display:true,text:'Radius (px)',color:'rgba(255,255,255,.4)'}},
+        y:{ticks:{color:'rgba(255,255,255,.35)'},grid:{color:'rgba(255,255,255,.06)'},title:{display:true,text:'Mean Intensity',color:'rgba(255,255,255,.4)'}}
+      }
+    }
+  });
+
+  displayResults(results);
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+  btn.textContent='Re-run Analysis';
+  btn.disabled=false;
+});
+
+function computeScatterAnalysis(canvas){
+  const w=canvas.width,h=canvas.height;
+  const ctx=canvas.getContext('2d');
+  const img=ctx.getImageData(0,0,w,h);
+  const data=img.data;
+
+  // Grayscale
+  const gray=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++){
+    const r=data[i*4],g=data[i*4+1],b=data[i*4+2];
+    gray[i]=0.299*r+0.587*g+0.114*b;
+  }
+
+  // Find brightest point as pupil center
+  let maxVal=0,cx=Math.floor(w/2),cy=Math.floor(h/2);
+  // Use centroid of top 5% brightest pixels
+  let threshold=0;
+  const sorted=[...gray].sort((a,b)=>b-a);
+  threshold=sorted[Math.floor(sorted.length*.02)]||200;
+  let sumX=0,sumY=0,cnt=0;
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const v=gray[y*w+x];
+      if(v>=threshold){sumX+=x;sumY+=y;cnt++;}
+    }
+  }
+  if(cnt>0){cx=Math.round(sumX/cnt);cy=Math.round(sumY/cnt);}
+
+  const maxR=Math.min(Math.min(cx,w-cx),Math.min(cy,h-cy));
+  const bins=new Float32Array(maxR);
+  const counts=new Int32Array(maxR);
+
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const dx=x-cx,dy=y-cy;
+      const r=Math.round(Math.sqrt(dx*dx+dy*dy));
+      if(r<maxR){bins[r]+=gray[y*w+x];counts[r]++;}
+    }
+  }
+
+  const radial=[];
+  for(let r=0;r<maxR;r++){
+    radial.push(counts[r]>0?bins[r]/counts[r]:0);
+  }
+
+  // Smooth
+  const smooth=radial.map((_,i,a)=>{
+    const s=a.slice(Math.max(0,i-3),i+4);
+    return s.reduce((acc,v)=>acc+v,0)/s.length;
+  });
+
+  const centralR=Math.max(1,Math.floor(maxR*.12));
+  const outerStart=Math.floor(maxR*.55),outerEnd=Math.floor(maxR*.85);
+
+  let centralSum=0;
+  for(let r=0;r<centralR;r++)centralSum+=smooth[r];
+  const centralMean=centralSum/centralR||1;
+
+  let peripheralSum=0,pCnt=0;
+  for(let r=outerStart;r<outerEnd&&r<smooth.length;r++){peripheralSum+=smooth[r];pCnt++;}
+  const peripheralMean=pCnt>0?peripheralSum/pCnt:0;
+
+  const scatterIndex=Math.min(1,peripheralMean/centralMean);
+  const transparencyScore=Math.max(0,1-scatterIndex);
+
+  // Heatmap
+  const heatmap=generateHeatmap(gray,w,h,cx,cy);
+
+  return{
+    radial:smooth,
+    scatterIndex:+scatterIndex.toFixed(3),
+    transparencyScore:+transparencyScore.toFixed(3),
+    heatmap,hw:w,hh:h,
+    centralMean:+centralMean.toFixed(1),
+    peripheralMean:+peripheralMean.toFixed(1)
+  };
+}
+
+function generateHeatmap(gray,w,h,cx,cy){
+  const canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  const img=ctx.createImageData(w,h);
+  const maxVal=Math.max(...gray);
+  for(let i=0;i<w*h;i++){
+    const n=gray[i]/maxVal;
+    const r2=Math.floor(clamp(n*2,0,1)*255);
+    const g2=Math.floor(clamp(n*1.5-.25,0,1)*255);
+    const b2=Math.floor(clamp(1-n,0,1)*200);
+    img.data[i*4]=r2;img.data[i*4+1]=g2;img.data[i*4+2]=b2;img.data[i*4+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  // Draw center dot
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,8,0,Math.PI*2);ctx.stroke();
+  return canvas.toDataURL();
+}
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+function getInterpretation(score){
+  if(score>=0.85)return{label:'Clear Lens',cls:'interp-clear',desc:'Lens transparency appears within the expected range for this experimental metric.'};
+  if(score>=0.70)return{label:'Early Light Scatter',cls:'interp-early',desc:'Possible early light scattering detected. Consider professional evaluation.'};
+  return{label:'Possible Lens Opacity',cls:'interp-opacity',desc:'Elevated scatter index detected. Consult an ophthalmologist for clinical assessment.'};
+}
+
+function displayResults(r){
+  const panel=document.getElementById('resultPanel');
+  const interp=getInterpretation(r.transparencyScore);
+  panel.innerHTML=`
+  <div class="score-card highlight-card">
+    <div class="score-card-label">Lens Transparency Score</div>
+    <div class="score-big">${(r.transparencyScore*100).toFixed(1)}<span style="font-size:1.5rem;color:rgba(34,193,195,.7)">%</span></div>
+    <span class="score-interp ${interp.cls}">${interp.label}</span>
+    <p style="font-size:.78rem;color:rgba(255,255,255,.4);margin-top:12px">${interp.desc}</p>
+  </div>
+  <div class="score-card">
+    <div class="score-card-label">Scatter Index</div>
+    <div class="score-big" style="color:var(--secondary)">${r.scatterIndex.toFixed(3)}</div>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:10px">
+      Central Mean: <strong>${r.centralMean}</strong><br>
+      Peripheral Mean: <strong>${r.peripheralMean}</strong>
+    </p>
+    <p style="font-size:.72rem;color:var(--muted);margin-top:8px">
+      ScatterIndex = peripheral / central brightness
+    </p>
+  </div>
+  <div class="chart-cards">
+    <div class="chart-card">
+      <div class="chart-card-title">Gauge — Transparency</div>
+      <canvas id="gaugeChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Score Spectrum</div>
+      <canvas id="spectrumChart"></canvas>
+    </div>
+  </div>
+  <div class="heatmap-wrap">
+    <div class="chart-card-title" style="margin-bottom:14px">Brightness Heatmap</div>
+    <img src="${r.heatmap}" style="width:100%;border-radius:8px;display:block"/>
+    <p style="font-size:.76rem;color:var(--muted);margin-top:10px">Pseudo-color brightness map. Warm colors indicate higher reflectance. Center marker shows detected pupil centroid.</p>
+  </div>`;
+
+  // Gauge (doughnut)
+  setTimeout(()=>{
+    const gCtx=document.getElementById('gaugeChart').getContext('2d');
+    new Chart(gCtx,{
+      type:'doughnut',
+      data:{
+        datasets:[{
+          data:[r.transparencyScore,(1-r.transparencyScore)],
+          backgroundColor:['rgba(34,193,195,.85)','rgba(226,232,240,.3)'],
+          borderWidth:0,
+          circumference:180,rotation:270
+        }]
+      },
+      options:{
+        responsive:true,cutout:'72%',
+        plugins:{
+          legend:{display:false},
+          tooltip:{enabled:false}
+        }
+      }
+    });
+
+    // Spectrum bar
+    const sCtx=document.getElementById('spectrumChart').getContext('2d');
+    new Chart(sCtx,{
+      type:'bar',
+      data:{
+        labels:['Opacity','Early Scatter','Clear'],
+        datasets:[{
+          data:[0.70,0.15,0.15],
+          backgroundColor:['rgba(239,68,68,.6)','rgba(227,200,123,.6)','rgba(34,193,195,.6)'],
+          borderRadius:6
+        },{
+          data:[0,0,0],
+          type:'scatter',
+          pointBackgroundColor:['#3B82F6'],
+          pointRadius:[10],
+          showLine:false,
+          label:'Your Score'
+        }]
+      },
+      options:{
+        responsive:true,indexAxis:'y',
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{max:1,ticks:{display:false},grid:{display:false}},
+          y:{ticks:{font:{family:'Inter',size:11}},grid:{display:false}}
+        }
+      }
+    });
+  },200);
+}
+</script>
+</body>
+</html>
